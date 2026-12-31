@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Reworck\FilamentSettings\FilamentSettings;
 
@@ -36,5 +37,11 @@ class AppServiceProvider extends ServiceProvider
         // ]);
 
         JsonResource::withoutWrapping();
+
+        // Jetstream 3+ no longer registers the "jet-" prefixed components our views use.
+        foreach (glob(resource_path('views/vendor/jetstream/components/*.blade.php')) as $path) {
+            $name = basename($path, '.blade.php');
+            Blade::component('vendor.jetstream.components.'.$name, 'jet-'.$name);
+        }
     }
 }
